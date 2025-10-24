@@ -28,8 +28,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "MARVEL_PUBLIC_KEY", "\"${localProperties.getProperty("MARVEL_PUBLIC_KEY")}\"")
-        buildConfigField("String", "MARVEL_PRIVATE_KEY", "\"${localProperties.getProperty("MARVEL_PRIVATE_KEY")}\"")
+        buildConfigField("String", "MARVEL_PUBLIC_KEY", "${localProperties.getProperty("MARVEL_PUBLIC_KEY")}")
+        buildConfigField("String", "MARVEL_PRIVATE_KEY", "${localProperties.getProperty("MARVEL_PRIVATE_KEY")}")
     }
 
     buildTypes {
@@ -50,6 +50,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
