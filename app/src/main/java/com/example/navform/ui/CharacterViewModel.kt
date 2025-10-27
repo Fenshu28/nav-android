@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class CharacterViewModel : ViewModel() {
@@ -25,6 +26,9 @@ class CharacterViewModel : ViewModel() {
     val error: StateFlow<String?> = _error
 
     private var searchJob: Job? = null
+
+    private val _favorites = MutableStateFlow<List<MarvelCharacter>>(emptyList())
+    val favorites: StateFlow<List<MarvelCharacter>> = _favorites.asStateFlow()
 
     fun searchCharacters(nameStartsWith: String) {
         searchJob?.cancel()
@@ -61,5 +65,19 @@ class CharacterViewModel : ViewModel() {
                 _isLoading.value = false
             }
         }
+    }
+
+    fun isFavorite(character: MarvelCharacter): Boolean {
+        return _favorites.value.any { it.id == character.id }
+    }
+
+    fun addToFavorites(character: MarvelCharacter) {
+        if (!isFavorite(character)) {
+            _favorites.value = _favorites.value + character
+        }
+    }
+
+    fun removeFromFavorites(character: MarvelCharacter) {
+        _favorites.value = _favorites.value.filter { it.id != character.id }
     }
 }
