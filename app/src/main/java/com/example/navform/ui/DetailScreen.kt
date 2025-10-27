@@ -1,42 +1,68 @@
 package com.example.navform.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 
 @Composable
-fun DetailScreen(characterId: Int, characterName: String) {
+fun DetailScreen(characterId: Int, viewModel: CharacterViewModel = viewModel()) {
+    val character by viewModel.character.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
+
+    LaunchedEffect(characterId) {
+        viewModel.getCharacter(characterId)
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Text(text = "Detalles del Personaje", fontSize = 24.sp)
-        Spacer(modifier = Modifier.height(16.dp))
+        if (isLoading) {
+            CircularProgressIndicator()
+        }
 
-        // Placeholder for image - in a real app, you'd fetch the character details
-        // including the image URL using the characterId
-        AsyncImage(
-            model = "https://via.placeholder.com/200", // Placeholder image
-            contentDescription = "$characterName image",
-            modifier = Modifier.size(200.dp)
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        error?.let {
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+        }
 
-        Text(text = "ID: $characterId", fontSize = 18.sp)
-        Text(text = "Nombre: $characterName", fontSize = 18.sp)
-        // In a real app, you'd display more details like description, comics, etc.
-        Text(text = "Descripción: [Descripción del personaje aquí]", fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp))
+        character?.let { char ->
+            Text(text = char.name, style = MaterialTheme.typography.headlineMedium)
+            Spacer(modifier = Modifier.height(16.dp))
+            AsyncImage(
+                model = char.thumbnail.getUrl(),
+                contentDescription = "${char.name} image",
+                modifier = Modifier.fillMaxWidth(),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = if (char.description.isNotBlank()) char.description else "No description available.",
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
     }
 }

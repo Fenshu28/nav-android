@@ -33,15 +33,13 @@ class MainActivity : ComponentActivity() {
                             SearchScreen(navController = navController)
                         }
                         composable(
-                            "detail/{characterId}/{characterName}",
+                            "detail/{characterId}",
                             arguments = listOf(
-                                navArgument("characterId") { type = NavType.IntType },
-                                navArgument("characterName") { type = NavType.StringType }
+                                navArgument("characterId") { type = NavType.IntType }
                             )
                         ) { backStackEntry ->
                             val characterId = backStackEntry.arguments?.getInt("characterId") ?: 0
-                            val characterName = backStackEntry.arguments?.getString("characterName") ?: ""
-                            DetailScreen(characterId = characterId, characterName = characterName)
+                            DetailScreen(characterId = characterId)
                         }
                     }
                 }
